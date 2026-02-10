@@ -15,13 +15,13 @@
 
       <section class="card">
         <div class="row">
-          <button id="connectBtn" class="primary">Connect LED Strip</button>
+          <button id="connectBtn" class="primary">Connect (Recommended)</button>
+          <button id="connectAnyBtn">Connect (Fallback Scan)</button>
           <button id="disconnectBtn" disabled>Disconnect</button>
         </div>
         <p id="status">Status: Disconnected</p>
-        <p class="small">
-          Tip: The browser will show a picker. Choose your confirmed
-          <strong>ELKBLEDOM</strong> device.
+        <p class="small" id="compatibilityHint">
+          Tip: Click connect, then select your confirmed <strong>ELKBLEDOM</strong> device in the browser popup.
         </p>
       </section>
 
@@ -56,13 +56,13 @@
       </section>
 
       <section class="card">
-        <h2>Important Notes</h2>
+        <h2>If you don’t see devices in the picker</h2>
         <ul>
-          <li>Web Bluetooth requires <strong>HTTPS</strong> (GitHub Pages works) or localhost.</li>
-          <li>Use Chrome/Edge on Windows for best support.</li>
-          <li>
-            Command payload format can vary across LED controllers. This app uses a common ELKBLEDOM/Lotus-Lantern style packet and can be adjusted.
-          </li>
+          <li>Use Chrome or Edge on Windows (not iOS Safari).</li>
+          <li>Make sure site URL is HTTPS (GitHub Pages is HTTPS by default).</li>
+          <li>Turn on Bluetooth in Windows and power on the strip.</li>
+          <li>Try <strong>Connect (Fallback Scan)</strong> if the device name doesn’t appear.</li>
+          <li>Keep vendor app closed while testing to avoid connection conflicts.</li>
         </ul>
       </section>
     </main>

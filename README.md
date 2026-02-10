@@ -10,7 +10,7 @@ A GitHub Pages-ready **Web Bluetooth** LED controller app for ELKBLEDOM/Lotus La
   - RGB color
   - Brightness
 - Logs BLE writes and notifications for debugging.
-- Uses service filters (Nordic UART service) plus ELK name prefixes to reduce accidental connections.
+- Uses a recommended Nordic UART service scan plus a fallback "scan all devices" mode when names/services are inconsistently advertised.
 
 ## Files
 
@@ -50,13 +50,21 @@ A guest Google account does **not** matter for viewing a public GitHub Pages sit
 
 - If repo/site is **public**, anyone with the URL can open it.
 - On the guest account, open Chrome/Edge and visit the URL.
-- Click **Connect LED Strip** and select your ELKBLEDOM device.
+- Click **Connect (Recommended)** and select your ELKBLEDOM device.
+- If no device appears, click **Connect (Fallback Scan)** and pick the strip manually.
 
 You may need to do these once on that browser profile:
 
 - Allow Bluetooth access when prompted.
 - Ensure Windows Bluetooth is on.
 - Ensure the LED strip is powered and advertising.
+
+## If you still do not see the strip in the picker
+
+- Confirm you are on Chrome/Edge for Windows.
+- Confirm Bluetooth is enabled on Windows.
+- Keep the strip powered on and close Lotus Lantern during tests.
+- Try **Connect (Fallback Scan)**, then choose the device manually.
 
 ## If it doesn’t control your strip yet
 

@@ -1,8 +1,7 @@
 const UUIDS = {
-  // Nordic UART Service (common for ELKBLEDOM-family controllers)
   uartService: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
-  uartRx: '6e400002-b5a3-f393-e0a9-e50e24dcca9e', // write
-  uartTx: '6e400003-b5a3-f393-e0a9-e50e24dcca9e' // notify (optional)
+  uartRx: '6e400002-b5a3-f393-e0a9-e50e24dcca9e',
+  uartTx: '6e400003-b5a3-f393-e0a9-e50e24dcca9e'
 };
 
 const state = {
@@ -20,6 +19,7 @@ const state = {
 
 const el = {
   connectBtn: document.getElementById('connectBtn'),
+  connectAnyBtn: document.getElementById('connectAnyBtn'),
   disconnectBtn: document.getElementById('disconnectBtn'),
   powerOnBtn: document.getElementById('powerOnBtn'),
   powerOffBtn: document.getElementById('powerOffBtn'),
@@ -30,6 +30,7 @@ const el = {
   brightnessSlider: document.getElementById('brightnessSlider'),
   brightnessValue: document.getElementById('brightnessValue'),
   status: document.getElementById('status'),
+  compatibilityHint: document.getElementById('compatibilityHint'),
   log: document.getElementById('log'),
   clearLogBtn: document.getElementById('clearLogBtn')
 };
@@ -55,6 +56,7 @@ function setControlsEnabled(enabled) {
   });
 
   el.connectBtn.disabled = enabled;
+  el.connectAnyBtn.disabled = enabled;
 }
 
 function setStatus(text) {
@@ -65,11 +67,8 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-// Common packet format used by many ELKBLEDOM/Lotus Lantern style strips.
-// If your strip does not respond, inspect packets with nRF Connect and update here.
 function buildColorPacket(r, g, b) {
-  const packet = [0x56, r, g, b, 0x00, 0xf0, 0xaa];
-  return new Uint8Array(packet);
+  return new Uint8Array([0x56, r, g, b, 0x00, 0xf0, 0xaa]);
 }
 
 function buildPowerPacket(on) {
@@ -77,7 +76,6 @@ function buildPowerPacket(on) {
 }
 
 function buildBrightnessPacket(level) {
-  // Uses color packet with scaled RGB as a compatible fallback.
   const ratio = clamp(level, 1, 100) / 100;
   const scaledR = clamp(Math.round(state.r * ratio), 0, 255);
   const scaledG = clamp(Math.round(state.g * ratio), 0, 255);
@@ -94,7 +92,34 @@ async function send(packet, description) {
   log(`Sent ${description}: [${Array.from(packet).map((b) => b.toString(16).padStart(2, '0')).join(' ')}]`);
 }
 
-async function connect() {
+function updateCompatibilityHint() {
+  if (!navigator.bluetooth) {
+    el.compatibilityHint.innerHTML =
+      'Web Bluetooth not detected. Use <strong>Chrome/Edge on Windows</strong>, and open via <strong>HTTPS</strong> (GitHub Pages).';
+    return;
+  }
+
+  el.compatibilityHint.innerHTML =
+    'Tip: Click connect, then select your confirmed <strong>ELKBLEDOM</strong> device in the browser popup.';
+}
+
+async function requestDevice({ fallback }) {
+  if (fallback) {
+    log('Using fallback scan (acceptAllDevices).');
+    return navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [UUIDS.uartService]
+    });
+  }
+
+  log('Using recommended scan (Nordic UART service filter).');
+  return navigator.bluetooth.requestDevice({
+    filters: [{ services: [UUIDS.uartService] }],
+    optionalServices: [UUIDS.uartService]
+  });
+}
+
+async function connect({ fallback = false } = {}) {
   if (!navigator.bluetooth) {
     alert('Web Bluetooth is not available. Use Chrome/Edge on Windows over HTTPS.');
     return;
@@ -102,10 +127,7 @@ async function connect() {
 
   try {
     setStatus('Opening device picker...');
-    state.device = await navigator.bluetooth.requestDevice({
-      filters: [{ namePrefix: 'ELK' }, { namePrefix: 'ELKBLEDOM' }],
-      optionalServices: [UUIDS.uartService]
-    });
+    state.device = await requestDevice({ fallback });
 
     state.device.addEventListener('gattserverdisconnected', onDisconnected);
 
@@ -133,6 +155,9 @@ async function connect() {
     console.error(err);
     setStatus('Disconnected');
     log(`Connection error: ${err.message}`);
+    if (String(err.message || '').includes('No devices found')) {
+      log('No devices found in picker. Try the fallback scan button.');
+    }
     state.connected = false;
     setControlsEnabled(false);
   }
@@ -189,7 +214,8 @@ function syncRgbSliders() {
   el.blueSlider.value = String(state.b);
 }
 
-el.connectBtn.addEventListener('click', connect);
+el.connectBtn.addEventListener('click', () => connect({ fallback: false }));
+el.connectAnyBtn.addEventListener('click', () => connect({ fallback: true }));
 el.disconnectBtn.addEventListener('click', disconnect);
 
 el.powerOnBtn.addEventListener('click', async () => {
@@ -248,4 +274,5 @@ el.clearLogBtn.addEventListener('click', () => {
 });
 
 setControlsEnabled(false);
-log('Ready. Connect to your ELKBLEDOM strip.');
+updateCompatibilityHint();
+log('Ready. Use Connect (Recommended). If no device appears, use Connect (Fallback Scan).');
