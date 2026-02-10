@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --bg: #101418;
+  --card: #1b232b;
+  --text: #f2f6fb;
+  --muted: #9eb0c2;
+  --accent: #56b4ff;
+  --danger: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg, #0a0f14, var(--bg));
+  color: var(--text);
+}
+
+.app {
+  max-width: 840px;
+  margin: 2rem auto;
+  padding: 0 1rem 3rem;
+}
+
+h1 {
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid #2a3846;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+button,
+input[type='color'] {
+  border: 1px solid #3b4b5d;
+  background: #111922;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #12436a;
+  border-color: #1f5d90;
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#status {
+  font-weight: 700;
+}
+
+.small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.controls h2 {
+  margin-bottom: 0.4rem;
+}
+
+.rgb-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rgb-grid label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+#log {
+  background: #0b1117;
+  border: 1px solid #24313d;
+  min-height: 150px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 0.8rem;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.2rem;
+}
