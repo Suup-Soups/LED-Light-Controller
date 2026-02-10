@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELKBLEDOM Web Controller</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>ELKBLEDOM LED Controller</h1>
+      <p class="subtitle">
+        Web Bluetooth control for Chrome on Windows. Host on GitHub Pages (HTTPS).
+      </p>
+
+      <section class="card">
+        <div class="row">
+          <button id="connectBtn" class="primary">Connect LED Strip</button>
+          <button id="disconnectBtn" disabled>Disconnect</button>
+        </div>
+        <p id="status">Status: Disconnected</p>
+        <p class="small">
+          Tip: The browser will show a picker. Choose your confirmed
+          <strong>ELKBLEDOM</strong> device.
+        </p>
+      </section>
+
+      <section class="card controls">
+        <h2>Power</h2>
+        <div class="row">
+          <button id="powerOnBtn" disabled>On</button>
+          <button id="powerOffBtn" disabled>Off</button>
+        </div>
+
+        <h2>Color</h2>
+        <label for="colorPicker">Color picker</label>
+        <input id="colorPicker" type="color" value="#ff0000" disabled />
+
+        <div class="rgb-grid">
+          <label>R <input id="redSlider" type="range" min="0" max="255" value="255" disabled /></label>
+          <label>G <input id="greenSlider" type="range" min="0" max="255" value="0" disabled /></label>
+          <label>B <input id="blueSlider" type="range" min="0" max="255" value="0" disabled /></label>
+        </div>
+
+        <h2>Brightness</h2>
+        <label for="brightnessSlider">Brightness <span id="brightnessValue">100%</span></label>
+        <input id="brightnessSlider" type="range" min="1" max="100" value="100" disabled />
+      </section>
+
+      <section class="card">
+        <h2>Debug Log</h2>
+        <div class="row">
+          <button id="clearLogBtn">Clear Log</button>
+        </div>
+        <pre id="log"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Important Notes</h2>
+        <ul>
+          <li>Web Bluetooth requires <strong>HTTPS</strong> (GitHub Pages works) or localhost.</li>
+          <li>Use Chrome/Edge on Windows for best support.</li>
+          <li>
+            Command payload format can vary across LED controllers. This app uses a common ELKBLEDOM/Lotus-Lantern style packet and can be adjusted.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
